@@ -16,7 +16,9 @@ const nextPhoto = () => { if (!photoQueue.length) photoQueue = shuffle(PHOTOS); 
 const makePolaroid = (src, caption, rot) => {
   const f = el('figure', 'polaroid');
   f.style.transform = `rotate(${rot != null ? rot : rand(-8, 8).toFixed(1)}deg)`;
-  const img = new Image(); img.src = src; img.alt = 'Us'; img.loading = 'lazy';
+  // small thumbnail for the page, full-size version only for the lightbox
+  const img = new Image(); img.src = src.replace('photos/', 'photos/thumbs/'); img.dataset.full = src;
+  img.alt = 'Us'; img.loading = 'lazy'; img.decoding = 'async';
   f.appendChild(img);
   f.appendChild(el('figcaption', '', caption || pick(CAPTIONS)));
   return f;
@@ -502,21 +504,34 @@ function burst(x = innerWidth / 2, y = innerHeight / 2) {
 
 // Snow
 (() => {
-  const c = $('#snow'), ctx = c.getContext('2d'); let W, H, flakes = [];
+  const c = $('#snow'), ctx = c.getContext('2d'); let W, H;
+  const small = innerWidth < 700, COUNT = small ? 38 : 60;
   const resize = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
   resize(); addEventListener('resize', resize);
-  flakes = Array.from({ length: 100 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rand(1, 3.4), v: rand(.4, 1.4), s: rand(0, 6), heart: Math.random() < .22 }));
-  flakes.forEach(f => { if (f.heart) { f.r = rand(5, 9); f.v = rand(.5, 1.1); } });
-  (function loop() {
-    ctx.clearRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    flakes.forEach(f => {
+  // heart drawn once into a sprite (drawing text every frame is slow)
+  const sprite = document.createElement('canvas'); sprite.width = sprite.height = 36;
+  const sctx = sprite.getContext('2d'); sctx.font = '30px serif'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+  sctx.fillStyle = 'rgba(255,93,143,.85)'; sctx.fillText('♥', 18, 19);
+  const flakes = Array.from({ length: COUNT }, () => {
+    const heart = Math.random() < .22;
+    return { x: Math.random() * W, y: Math.random() * H, heart, r: heart ? rand(5, 9) : rand(1, 3.2), v: heart ? rand(.5, 1.1) : rand(.4, 1.3), s: rand(0, 6) };
+  });
+  let running = true;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) loop(); });
+  function loop() {
+    if (!running) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+    for (const f of flakes) {
       f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .5;
       if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
-      if (f.heart) { ctx.font = `${f.r * 2}px serif`; ctx.fillStyle = 'rgba(255,93,143,.8)'; ctx.fillText('♥', f.x, f.y); }
-      else { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
-    });
+      if (f.heart) ctx.drawImage(sprite, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      else { ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); }
+    }
+    ctx.fill();
     requestAnimationFrame(loop);
-  })();
+  }
+  loop();
 })();
 
 // Fireworks
@@ -524,7 +539,7 @@ let fwRunning = false;
 function fireworks(ms) {
   const c = $('#fw'), ctx = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
   const end = performance.now() + ms; let parts = [], last = 0;
-  if (fwRunning) return; fwRunning = true;
+  if (fwRunning) return; fwRunning = true; c.style.display = 'block';
   const colors = ['#ff4d6d', '#ffd166', '#ffffff', '#ff8fab', '#7ae582', '#e6b84f'];
   function boom() {
     const x = rand(c.width * .15, c.width * .85), y = rand(c.height * .1, c.height * .5), col = pick(colors);
@@ -536,7 +551,7 @@ function fireworks(ms) {
     if (t < end && t - last > 420) { boom(); last = t; }
     parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .99; p.l -= .014; ctx.globalAlpha = Math.max(p.l, 0); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1; parts = parts.filter(p => p.l > 0);
-    if (t < end || parts.length) requestAnimationFrame(loop); else { ctx.clearRect(0, 0, c.width, c.height); fwRunning = false; }
+    if (t < end || parts.length) requestAnimationFrame(loop); else { ctx.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; fwRunning = false; }
   })(performance.now());
 }
 
@@ -560,7 +575,7 @@ function placePhotos() {
 // Lightbox
 const lb = $('#lightbox');
 document.addEventListener('click', e => {
-  if (e.target.matches('.polaroid img')) { $('img', lb).src = e.target.src; lb.classList.add('open'); }
+  if (e.target.matches('.polaroid img')) { $('img', lb).src = e.target.dataset.full || e.target.src; lb.classList.add('open'); }
 });
 lb.onclick = () => lb.classList.remove('open');
 addEventListener('keydown', e => { if (e.key === 'Escape') { lb.classList.remove('open'); if (stage.classList.contains('open')) closeStage(); } });
