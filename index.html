@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="description" content="A Christmas &amp; New Year gift, made with love.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>For Hosn — A Christmas &amp; New Year Gift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fw"></canvas>
+
+<!-- Envelope intro -->
+<div class="intro-screen" id="intro">
+  <div class="envelope" id="envelope">
+    <div class="letter"><span>For Hosn</span><small>with all my love ❤️</small></div>
+    <div class="pocket"></div>
+    <div class="flap"></div>
+    <div class="seal">❤</div>
+  </div>
+  <p class="intro-text">A little gift, wrapped in all my love…</p>
+  <button class="btn big" id="openGift">Open my gift ✉</button>
+</div>
+
+<header class="hero">
+  <div class="hero-photos" id="heroPhotos"></div>
+  <div class="hero-text">
+    <p class="eyebrow">Merry Christmas &amp; Happy New Year</p>
+    <h1>For Hosn</h1>
+    <p class="tagline">My Queen, my love, my favorite move.</p>
+    <div class="pieces" aria-hidden="true">♔ ♕ ♖ ♗ ♘ ♙</div>
+    <div class="heart-pulse" aria-hidden="true">❤</div>
+    <p class="intro">Seven little challenges are waiting for you.<br>Win each one to unlock a message from my heart &mdash; and a surprise at the very end.</p>
+    <a href="#quest" class="btn big">Begin the game ♟&#xFE0E;</a>
+    <div class="countdown" id="countdown"></div>
+  </div>
+</header>
+
+<div class="checker-strip"></div>
+
+<main id="quest">
+  <section class="quest">
+    <h2 class="script">The Christmas Chess Quest</h2>
+    <div class="progress"><div class="bar"><i id="progressBar"></i></div><span id="progressText"></span></div>
+    <div class="levels" id="levels"></div>
+    <p class="reset"><button id="resetBtn" class="linklike">Start over</button></p>
+  </section>
+
+  <div class="love-divider" aria-hidden="true"><span>♥</span></div>
+
+  <section class="reasons">
+    <h2 class="script">Reasons I Love You</h2>
+    <p class="wall-sub">Tap a heart to read one ❤️</p>
+    <div class="reasons-grid" id="reasons"></div>
+  </section>
+
+  <div class="love-divider" aria-hidden="true"><span>♥</span></div>
+
+  <section class="wall">
+    <h2 class="script">Our Little Memory Wall</h2>
+    <p class="wall-sub">A few of my favorite moments with you ❤️</p>
+    <div id="wall" class="wall-grid"></div>
+  </section>
+
+  <section class="finale" id="finale" hidden>
+    <div class="finale-inner">
+      <p class="eyebrow">Challenge complete</p>
+      <h2 class="finale-title">Happy New Year 2027,<br><span>Hosn</span> ❤️</h2>
+      <div class="finale-msg" id="finaleMsg"></div>
+      <div class="pieces" aria-hidden="true">♚ ♛ ♜ ♝ ♞ ♟</div>
+      <p class="wish" id="wishText" aria-live="polite"></p>
+      <div class="finale-btns">
+        <button class="btn big" id="wishBtn">⭐ Make a wish for 2027</button>
+        <button class="btn big ghost" id="replayFw">🎆 More fireworks</button>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+</main>
+
+<footer>Made with all my love, for you ❤️ &middot; Checkmate, forever.</footer>
+
+<!-- Stage (games) -->
+<div class="overlay" id="stage" aria-hidden="true">
+  <div class="panel">
+    <button class="close" id="stageClose" aria-label="Close">✕</button>
+    <h3 id="stageTitle"></h3>
+    <p class="how" id="stageHow"></p>
+    <div id="stageBody"></div>
+  </div>
+</div>
+
+<!-- Love message -->
+<div class="overlay msg-overlay" id="msg" aria-hidden="true">
+  <div class="msg-card" id="msgCard"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="overlay lightbox" id="lightbox" aria-hidden="true"><img alt=""></div>
+
+<script src="script.js"></script>
+</body>
+</html>
